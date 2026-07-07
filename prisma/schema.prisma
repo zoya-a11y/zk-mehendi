@@ -24,8 +24,11 @@ model User {
 
   accounts      Account[]
   sessions      Session[]
-  bookings      Booking[]
+  bookings      Booking[]     @relation("UserBookings")
   reviews       Review[]
+  addresses     UserAddress[]
+  savedDesigns  SavedDesign[]
+  comments      Comment[]
 }
 
 model Account {
