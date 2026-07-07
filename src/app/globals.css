@@ -1,0 +1,79 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 44 60% 98%; /* #FFFDF8 */
+    --foreground: 0 0% 12%; /* #1E1E1E */
+
+    --card: 40 40% 95%;
+    --card-foreground: 0 0% 12%;
+
+    --popover: 44 60% 98%;
+    --popover-foreground: 0 0% 12%;
+
+    --primary: 162 67% 18%; /* #0F4C3A Emerald Green */
+    --primary-foreground: 44 60% 98%;
+
+    --secondary: 46 64% 53%; /* #D4AF37 Royal Gold */
+    --secondary-foreground: 0 0% 12%;
+
+    --muted: 40 20% 90%;
+    --muted-foreground: 0 0% 40%; /* #666666 */
+
+    --accent: 352 59% 30%; /* #7A1F2B */
+    --accent-foreground: 44 60% 98%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 44 60% 98%;
+
+    --border: 40 20% 85%;
+    --input: 40 20% 85%;
+    --ring: 162 67% 18%;
+
+    --radius: 0.75rem;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  
+  .gold-text {
+    @apply bg-gradient-to-r from-yellow-600 via-yellow-400 to-yellow-600 bg-clip-text text-transparent;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* Luxury Utilities */
+.glass-nav {
+  background: rgba(255, 253, 248, 0.7);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.solid-nav {
+  background: rgba(255, 253, 248, 1);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+}
+
+.luxury-shadow {
+  box-shadow: 0 10px 40px -10px rgba(15, 76, 58, 0.1);
+}
+
+.luxury-gradient {
+  background: linear-gradient(135deg, #0F4C3A 0%, #166D53 100%);
+}
+
+.gold-gradient {
+  background: linear-gradient(135deg, #F9E5C5 0%, #D4AF37 100%);
+}

@@ -1,0 +1,434 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ==========================================
+// Authentication Models
+// ==========================================
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  password      String?
+  emailVerified DateTime?
+  image         String?
+  role          String    @default("USER") // 'USER', 'ADMIN', 'STAFF', 'ARTIST'
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  accounts      Account[]
+  sessions      Session[]
+  bookings      Booking[]
+  wishlist      Wishlist[]
+  reviews       Review[]
+}
+
+model Account {
+  id                 String  @id @default(cuid())
+  userId             String
+  type               String
+  provider           String
+  providerAccountId  String
+  refresh_token      String?
+  access_token       String?
+  expires_at         Int?
+  token_type         String?
+  scope              String?
+  id_token           String?
+  session_state      String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+// ==========================================
+// Core Business Models
+// ==========================================
+
+model Booking {
+  id            String   @id @default(cuid())
+  userId        String
+  serviceId     String
+  bookingDate   DateTime
+  eventDate     DateTime
+  status        String   @default("PENDING") // PENDING, CONFIRMED, IN_PROGRESS, COMPLETED, CANCELLED, REFUNDED
+  paymentStatus String   @default("PENDING") // PENDING, PARTIAL, PAID, REFUNDED, FAILED
+  totalAmount   Float
+  depositPaid   Float    @default(0)
+  location      String
+  guestCount    Int      @default(1)
+  specialNotes  String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model UserAddress {
+  id        String   @id @default(cuid())
+  userId    String
+  label     String?  // e.g., "Home", "Venue"
+  street    String
+  city      String
+  state     String
+  zipCode   String
+  country   String   @default("India")
+  
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bookings  Booking[]
+}
+
+// ==========================================
+// BOOKING SYSTEM
+// ==========================================
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+  REFUNDED
+}
+
+enum PaymentStatus {
+  PENDING
+  PARTIAL
+  PAID
+  REFUNDED
+  FAILED
+}
+
+model Booking {
+  id            String        @id @default(cuid())
+  bookingRef    String        @unique // e.g., BKG-8492
+  
+  userId        String
+  user          User          @relation("UserBookings", fields: [userId], references: [id])
+  
+  serviceId     String
+  service       Service       @relation(fields: [serviceId], references: [id])
+  
+  artistId      String?
+  artist        Artist?       @relation(fields: [artistId], references: [id])
+  
+  addressId     String?
+  address       UserAddress?  @relation(fields: [addressId], references: [id])
+
+  date          DateTime
+  timeSlot      String
+  guestCount    Int           @default(1)
+  specialNotes  String?       @db.Text
+  
+  status        BookingStatus @default(PENDING)
+  paymentStatus PaymentStatus @default(PENDING)
+  
+  totalAmount   Float
+  amountPaid    Float         @default(0)
+  
+  timeline      BookingTimeline[]
+  payments      Payment[]
+  invoice       Invoice?
+  
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+}
+
+model BookingTimeline {
+  id          String   @id @default(cuid())
+  bookingId   String
+  booking     Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  
+  status      BookingStatus
+  description String
+  createdAt   DateTime @default(now())
+}
+
+model Artist {
+  id          String    @id @default(cuid())
+  name        String
+  bio         String?   @db.Text
+  image       String?
+  phone       String?
+  experience  Int       // Years
+  isActive    Boolean   @default(true)
+  
+  bookings    Booking[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+// ==========================================
+// SERVICES & PRICING
+// ==========================================
+
+model ServiceCategory {
+  id          String    @id @default(cuid())
+  name        String    @unique
+  slug        String    @unique
+  description String?
+  services    Service[]
+}
+
+model Service {
+  id                String          @id @default(cuid())
+  categoryId        String
+  category          ServiceCategory @relation(fields: [categoryId], references: [id])
+  
+  title             String
+  slug              String          @unique
+  shortDescription  String
+  longDescription   String          @db.Text
+  
+  startingPrice     Float
+  durationMinutes   Int
+  
+  image             String
+  benefits          String[]
+  
+  isPopular         Boolean         @default(false)
+  isActive          Boolean         @default(true)
+  
+  bookings          Booking[]
+  faqs              Faq[]
+  
+  // SEO Meta
+  seoTitle          String?
+  seoDescription    String?
+  
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+}
+
+// ==========================================
+// GALLERY & INSPIRATION CMS
+// ==========================================
+
+model DesignCollection {
+  id          String    @id @default(cuid())
+  name        String    @unique
+  slug        String    @unique
+  description String?
+  designs     Design[]
+}
+
+model Design {
+  id                String            @id @default(cuid())
+  title             String
+  slug              String            @unique
+  description       String?           @db.Text
+  
+  collectionId      String
+  collection        DesignCollection  @relation(fields: [collectionId], references: [id])
+  
+  style             String
+  occasion          String
+  difficulty        String
+  timeRequired      String
+  
+  images            GalleryImage[]
+  saves             SavedDesign[]
+  
+  isActive          Boolean           @default(true)
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+}
+
+model GalleryImage {
+  id          String   @id @default(cuid())
+  designId    String?
+  design      Design?  @relation(fields: [designId], references: [id])
+  
+  url         String
+  publicId    String   // Cloudinary public ID
+  altText     String?
+  width       Int?
+  height      Int?
+  
+  createdAt   DateTime @default(now())
+}
+
+model SavedDesign {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  designId  String
+  design    Design   @relation(fields: [designId], references: [id], onDelete: Cascade)
+  
+  createdAt DateTime @default(now())
+  
+  @@unique([userId, designId])
+}
+
+// ==========================================
+// BLOG CMS
+// ==========================================
+
+model BlogCategory {
+  id    String     @id @default(cuid())
+  name  String     @unique
+  slug  String     @unique
+  posts BlogPost[]
+}
+
+model BlogTag {
+  id    String     @id @default(cuid())
+  name  String     @unique
+  slug  String     @unique
+  posts BlogPost[] @relation("BlogPostTags")
+}
+
+model BlogPost {
+  id              String        @id @default(cuid())
+  title           String
+  slug            String        @unique
+  excerpt         String        @db.Text
+  content         String        @db.Text // Rich HTML or Markdown
+  
+  featuredImage   String
+  authorId        String?
+  
+  categoryId      String
+  category        BlogCategory  @relation(fields: [categoryId], references: [id])
+  
+  tags            BlogTag[]     @relation("BlogPostTags")
+  comments        Comment[]
+  
+  isPublished     Boolean       @default(false)
+  publishedAt     DateTime?
+  
+  // SEO
+  seoTitle        String?
+  seoDescription  String?
+  
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+}
+
+model Comment {
+  id          String   @id @default(cuid())
+  content     String   @db.Text
+  
+  postId      String
+  post        BlogPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  
+  isApproved  Boolean  @default(false)
+  createdAt   DateTime @default(now())
+}
+
+// ==========================================
+// REVIEWS & TESTIMONIALS
+// ==========================================
+
+model Review {
+  id          String   @id @default(cuid())
+  userId      String?
+  user        User?    @relation(fields: [userId], references: [id])
+  
+  guestName   String?
+  rating      Int      // 1 to 5
+  content     String   @db.Text
+  occasion    String?
+  
+  isVerified  Boolean  @default(false)
+  isFeatured  Boolean  @default(false)
+  
+  images      ReviewImage[]
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model ReviewImage {
+  id        String   @id @default(cuid())
+  reviewId  String
+  review    Review   @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  url       String
+}
+
+// ==========================================
+// LOCAL SEO & PAGES
+// ==========================================
+
+model AreaPage {
+  id              String   @id @default(cuid())
+  name            String
+  slug            String   @unique
+  landmarks       String[]
+  travelInfo      String   @db.Text
+  content         String?  @db.Text
+  
+  isActive        Boolean  @default(true)
+  
+  seoTitle        String?
+  seoDescription  String?
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model Faq {
+  id          String   @id @default(cuid())
+  question    String
+  answer      String   @db.Text
+  category    String   // e.g., "Booking", "Pricing"
+  
+  serviceId   String?
+  service     Service? @relation(fields: [serviceId], references: [id])
+  
+  isActive    Boolean  @default(true)
+  order       Int      @default(0)
+}
+
+// ==========================================
+// PAYMENTS & TRANSACTIONS
+// ==========================================
+
+model Payment {
+  id              String   @id @default(cuid())
+  bookingId       String
+  booking         Booking  @relation(fields: [bookingId], references: [id])
+  
+  transactionId   String   @unique // e.g., Razorpay payment_id
+  gateway         String   // "Razorpay", "Stripe"
+  amount          Float
+  currency        String   @default("INR")
+  status          String   // "SUCCESS", "FAILED"
+  
+  createdAt       DateTime @default(now())
+}
+
+model Invoice {
+  id          String   @id @default(cuid())
+  invoiceNo   String   @unique
+  bookingId   String   @unique
+  booking     Booking  @relation(fields: [bookingId], references: [id])
+  
+  url         String   // S3 or Cloudinary PDF URL
+  createdAt   DateTime @default(now())
+}
