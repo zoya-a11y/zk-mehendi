@@ -25,7 +25,6 @@ model User {
   accounts      Account[]
   sessions      Session[]
   bookings      Booking[]
-  wishlist      Wishlist[]
   reviews       Review[]
 }
 
@@ -68,22 +67,6 @@ model VerificationToken {
 // Core Business Models
 // ==========================================
 
-model Booking {
-  id            String   @id @default(cuid())
-  userId        String
-  serviceId     String
-  bookingDate   DateTime
-  eventDate     DateTime
-  status        String   @default("PENDING") // PENDING, CONFIRMED, IN_PROGRESS, COMPLETED, CANCELLED, REFUNDED
-  paymentStatus String   @default("PENDING") // PENDING, PARTIAL, PAID, REFUNDED, FAILED
-  totalAmount   Float
-  depositPaid   Float    @default(0)
-  location      String
-  guestCount    Int      @default(1)
-  specialNotes  String?
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
-}
 
 model UserAddress {
   id        String   @id @default(cuid())
