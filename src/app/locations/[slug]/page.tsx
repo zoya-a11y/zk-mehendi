@@ -24,7 +24,7 @@ export function generateMetadata({ params }: Props): Metadata {
     title: `Best Mehendi Artist in ${loc.name}, Bangalore | Home Service`,
     description: `Looking for a luxury mehendi artist near ${loc.name}? ZK Mehendi Art offers premium bridal and Arabic henna services at your doorstep in ${loc.name}, Bangalore.`,
     alternates: {
-      canonical: `https://zkmehendi.com/locations/${loc.slug}`
+      canonical: `https://zkmehendiart.vercel.app/locations/${loc.slug}`
     }
   }
 }
@@ -34,7 +34,7 @@ export default function NeighborhoodLocationPage({ params }: Props) {
   
   const localBusinessSchema = generateLocalBusinessSchema(
     `ZK Mehendi Art in ${loc.name}`, 
-    `https://zkmehendi.com/locations/${loc.slug}`,
+    `https://zkmehendiart.vercel.app/locations/${loc.slug}`,
     "https://images.unsplash.com/photo-1595180419077-d6023cbaf22e?q=80&w=800",
     `Premium Mehendi Artist serving ${loc.name}, Bangalore.`,
     loc.name

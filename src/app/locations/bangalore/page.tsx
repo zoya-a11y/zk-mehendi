@@ -10,14 +10,14 @@ export const metadata: Metadata = {
   title: "Best Mehendi Artist in Bangalore | ZK Mehendi Art",
   description: "ZK Mehendi Art is the top-rated luxury mehendi artist in Bangalore, offering premium Bridal, Arabic, and organic henna home services.",
   alternates: {
-    canonical: "https://zkmehendi.com/locations/bangalore"
+    canonical: "https://zkmehendiart.vercel.app/locations/bangalore"
   }
 }
 
 export default function BangaloreLocationPage() {
   const schema = generateLocalBusinessSchema(
     "ZK Mehendi Art Bangalore", 
-    "https://zkmehendi.com/locations/bangalore",
+    "https://zkmehendiart.vercel.app/locations/bangalore",
     "https://images.unsplash.com/photo-1595180419077-d6023cbaf22e?q=80&w=800",
     "Premium Bridal & Luxury Mehendi Artist serving all of Bangalore.",
     "Bangalore"

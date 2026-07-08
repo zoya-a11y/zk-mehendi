@@ -69,7 +69,7 @@ export function generateArticleSchema(title: string, description: string, url: s
       "name": "ZK Mehendi Art",
       "logo": {
         "@type": "ImageObject",
-        "url": "https://zkmehendi.com/logo.png" // placeholder
+        "url": "https://zkmehendiart.vercel.app/logo.png" // placeholder
       }
     },
     "datePublished": datePublished,

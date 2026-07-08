@@ -7,6 +7,6 @@ export default function robots(): MetadataRoute.Robots {
       allow: '/',
       disallow: ['/admin/', '/dashboard/', '/api/'],
     },
-    sitemap: 'https://zkmehendi.com/sitemap.xml',
+    sitemap: 'https://zkmehendiart.vercel.app/sitemap.xml',
   }
 }

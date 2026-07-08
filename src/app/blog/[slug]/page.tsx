@@ -24,7 +24,7 @@ export function generateMetadata({ params }: Props): Metadata {
     title: post.seoTitle,
     description: post.seoDescription,
     alternates: {
-      canonical: `https://zkmehendi.com/blog/${post.slug}`
+      canonical: `https://zkmehendiart.vercel.app/blog/${post.slug}`
     }
   }
 }
@@ -37,7 +37,7 @@ export default function BlogPostPage({ params }: Props) {
   const articleSchema = generateArticleSchema(
     post.title,
     post.excerpt,
-    `https://zkmehendi.com/blog/${post.slug}`,
+    `https://zkmehendiart.vercel.app/blog/${post.slug}`,
     post.image,
     "2026-07-03", // in a real app, use post.date ISO format
     post.author

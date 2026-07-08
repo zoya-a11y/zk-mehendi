@@ -28,7 +28,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Best Mehendi Artist in Bangalore | ZK Mehendi Art",
     description: "Premium Bridal, Arabic, and Luxury Mehendi in Bangalore.",
-    url: "https://zkmehendi.com",
+    url: "https://zkmehendiart.vercel.app",
     siteName: "ZK Mehendi Art",
     locale: "en_IN",
     type: "website",
@@ -48,7 +48,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${playfair.variable} ${poppins.variable} ${montserrat.variable}`}>
       <head>
-        <link rel="canonical" href="https://zkmehendi.com" />
+        <link rel="canonical" href="https://zkmehendiart.vercel.app" />
       </head>
       <body className="font-body bg-background text-foreground antialiased selection:bg-zk-secondary selection:text-zk-dark">
         <Providers>

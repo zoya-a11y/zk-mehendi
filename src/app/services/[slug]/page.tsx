@@ -24,7 +24,7 @@ export function generateMetadata({ params }: Props): Metadata {
     title: service.seoTitle,
     description: service.seoDescription,
     alternates: {
-      canonical: `https://zkmehendi.com/services/${service.slug}`,
+      canonical: `https://zkmehendiart.vercel.app/services/${service.slug}`,
     }
   }
 }
